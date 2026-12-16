@@ -2,7 +2,7 @@ name: Update upstream rapidocr
 
 on:
   schedule:
-    - cron: "17 2 * * *"
+    - cron: "17 7 * * *"
   workflow_dispatch:
 
 permissions:
