@@ -1,0 +1,104 @@
+name: Build RapidOCR CLI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.artifact }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - artifact: rapidocr-linux-x86_64
+            runner: ubuntu-latest
+          - artifact: rapidocr-linux-arm64
+            runner: ubuntu-24.04-arm
+          - artifact: rapidocr-macos-arm64
+            runner: macos-15
+          - artifact: rapidocr-windows-x86_64
+            runner: windows-latest
+          - artifact: rapidocr-windows-arm64
+            runner: windows-11-arm
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Build standalone CLI
+        run: uv run python scripts/build_cli.py
+
+      - name: Smoke test the artifact
+        shell: bash
+        run: |
+          case "${{ matrix.artifact }}" in
+            rapidocr-windows-*) uv run python scripts/smoke_test.py dist/${{ matrix.artifact }}/rapidocr.exe ;;
+            *) uv run python scripts/smoke_test.py dist/${{ matrix.artifact }}/rapidocr ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Create release archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-dist
+          for artifact_dir in release-artifacts/*; do
+            artifact_name="$(basename "$artifact_dir")"
+            case "$artifact_name" in
+              rapidocr-windows-*)
+                (cd release-artifacts && zip -r "../release-dist/${artifact_name}.zip" "$artifact_name")
+                ;;
+              *)
+                tar -czf "release-dist/${artifact_name}.tar.gz" -C release-artifacts "$artifact_name"
+                ;;
+            esac
+          done
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-dist/*
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-dist/*

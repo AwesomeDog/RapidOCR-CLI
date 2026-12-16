@@ -1,0 +1,56 @@
+name: Update upstream rapidocr
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-upstream
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: prod
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Bump rapidocr pin and refresh uv.lock
+        id: bump
+        run: |
+          version="$(uv run --no-project python scripts/update_upstream.py)"
+          if [ -z "$version" ]; then
+            echo "Already on the latest upstream release."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit, tag and push
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml uv.lock rapidocr_cli/__init__.py
+          git commit -m "deps: bump rapidocr to $VERSION"
+          git tag "v$VERSION"
+          git push origin prod "refs/tags/v$VERSION"
+
+      - name: Start build and release
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: gh workflow run build-cli.yml --ref "v$VERSION"

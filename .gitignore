@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Build outputs
+/build/
+/dist/
+*.spec
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
