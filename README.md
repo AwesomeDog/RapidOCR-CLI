@@ -6,7 +6,7 @@
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/AwesomeDog/RapidOCR-CLI/actions)
 [![Homebrew](https://img.shields.io/badge/homebrew-rapidocr-orange?style=flat-square&logo=homebrew)](https://github.com/AwesomeDog/homebrew-tap)
 [![winget](https://img.shields.io/badge/winget-rapidocr-0078D4?style=flat-square&logo=windows11)](#install)
-[![macOS, Linux, Windows](https://img.shields.io/badge/-macOS%20%7C%20Linux%20%7C%20Windows-blue?style=flat-square)](#install)
+[![OS](https://img.shields.io/badge/OS-Linux%2C%20Win%2C%20Mac-pink.svg)](#install)
 [![Attested](https://img.shields.io/badge/attested-GitHub%20Attestations-2088FF?style=flat-square&logo=github&logoColor=white)](#build-from-source)
 
 Download one archive, run OCR in the terminal or start a local OCR API, with no Python installation and no PaddleOCR or PaddlePaddle setup. RapidOCR CLI packages the lightweight [RapidOCR](https://github.com/RapidAI/RapidOCR) engine, its ONNX OCR models, a FastAPI HTTP server and a browser UI into a single self-contained directory for Linux, macOS and Windows.
@@ -32,7 +32,7 @@ brew install AwesomeDog/tap/rapidocr
 ### Windows
 
 ```powershell
-winget install --id AwesomeDog.rapidocr -e
+winget install AwesomeDog.rapidocr
 ```
 
 ### Linux

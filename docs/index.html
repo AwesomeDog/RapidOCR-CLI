@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RapidOCR CLI — Offline OCR Command Line Tool &amp; Local OCR API</title>
+<meta name="description" content="Download one archive and run offline OCR in the terminal or over a local HTTP API. PaddleOCR-derived ONNX models, CLI and browser UI bundled. No Python needed.">
+<meta name="author" content="AwesomeDog">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://awesomedog.github.io/RapidOCR-CLI/">
+<link rel="alternate" hreflang="x-default" href="https://awesomedog.github.io/RapidOCR-CLI/">
+<link rel="alternate" hreflang="en" href="https://awesomedog.github.io/RapidOCR-CLI/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RapidOCR CLI">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://awesomedog.github.io/RapidOCR-CLI/">
+<meta property="og:title" content="RapidOCR CLI — Offline OCR Command Line Tool &amp; Local OCR API">
+<meta property="og:description" content="State-of-the-art PaddleOCR-derived ONNX models in one executable. OCR from the terminal or over a local API. No Python, no setup, works offline.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RapidOCR CLI — State-of-the-art OCR. One download.">
+<meta name="twitter:description" content="PaddleOCR-derived ONNX models, an OCR CLI and a local HTTP API in one self-contained download. Works offline, no Python required.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://awesomedog.github.io/RapidOCR-CLI/#app",
+      "name": "RapidOCR CLI",
+      "alternateName": "RapidOCR standalone CLI and HTTP server",
+      "description": "A standalone OCR command line tool and local HTTP server. RapidOCR CLI packages PaddleOCR-derived ONNX models, the RapidOCR engine, ONNX Runtime, a FastAPI server and a browser UI into one self-contained executable. It runs offline on CPU-only machines and requires no Python installation.",
+      "url": "https://awesomedog.github.io/RapidOCR-CLI/",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Optical Character Recognition",
+      "operatingSystem": "macOS arm64, Linux x86_64, Linux arm64, Windows x86_64, Windows arm64",
+      "softwareVersion": "3.10.1",
+      "downloadUrl": "https://github.com/AwesomeDog/RapidOCR-CLI/releases/latest",
+      "installUrl": "https://awesomedog.github.io/RapidOCR-CLI/#install",
+      "softwareHelp": "https://github.com/AwesomeDog/RapidOCR-CLI#readme",
+      "isAccessibleForFree": true,
+      "license": "https://github.com/AwesomeDog/RapidOCR-CLI/blob/prod/LICENSE",
+      "author": { "@type": "Organization", "name": "AwesomeDog", "url": "https://github.com/AwesomeDog" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": [
+        "One self-contained archive with a single rapidocr executable",
+        "Bundled PaddleOCR-derived detection, classification and recognition ONNX models",
+        "Offline OCR with ONNX Runtime on CPU-only machines",
+        "Command line OCR using upstream RapidOCR argument names",
+        "Local FastAPI HTTP server with /api/ocr, /health, /docs and a browser UI",
+        "JSON results with box coordinates, recognized text, confidence scores and elapsed time",
+        "Builds for macOS arm64, Linux x86_64, Linux arm64, Windows x86_64 and Windows arm64",
+        "GitHub build provenance attestations and per-platform smoke tests"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://awesomedog.github.io/RapidOCR-CLI/#website",
+      "url": "https://awesomedog.github.io/RapidOCR-CLI/",
+      "name": "RapidOCR CLI",
+      "inLanguage": "en",
+      "publisher": { "@type": "Organization", "name": "AwesomeDog", "url": "https://github.com/AwesomeDog" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://awesomedog.github.io/RapidOCR-CLI/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is RapidOCR CLI?",
+          "acceptedAnswer": { "@type": "Answer", "text": "RapidOCR CLI is a standalone OCR command line tool and HTTP server. It packages the RapidOCR engine, its default ONNX models, ONNX Runtime, a FastAPI server and a browser UI into one self-contained executable for macOS, Linux and Windows." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does RapidOCR CLI require Python, pip or PaddlePaddle?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. One archive contains a single executable named rapidocr. There is no system Python, virtualenv, pip install, or PaddleOCR and PaddlePaddle setup. Homebrew, winget and the release archive are the supported install paths." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which OCR models does RapidOCR CLI use?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It runs PaddleOCR-derived state-of-the-art OCR models converted to ONNX with ONNX Runtime. Detection, classification and recognition models ship inside the archive, giving accurate Chinese and English text recognition on CPU-only machines. PaddleOCR-trained or fine-tuned models can be deployed after conversion to ONNX." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can RapidOCR CLI run offline, and where do my images go?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The default models are bundled under _internal/rapidocr/models/, so OCR works without network access. The HTTP server binds to 127.0.0.1 by default, and images stay on the machine that runs the OCR." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I use the local OCR API?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Run rapidocr serve. FastAPI starts on port 9003 with an interactive browser UI at /, Swagger documentation at /docs, a health check at /health, and POST /api/ocr that accepts a base64 image and returns JSON with box coordinates, text, confidence and elapsed time." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which platforms and package managers are supported?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Builds are published for macOS arm64, Linux x86_64, Linux arm64, Windows x86_64 and Windows arm64. macOS installs with brew install AwesomeDog/tap/rapidocr, Windows installs with winget install AwesomeDog.rapidocr, and Linux uses a single tar.gz archive." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is RapidOCR CLI free and open source?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The packaging is Apache-2.0 licensed and the release archives carry GitHub build provenance attestations that can be checked with gh attestation verify. RapidOCR and its models are distributed by the RapidOCR project under their own licenses." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+/* ==================== Tokens ==================== */
+:root{
+  --blue:#0071e3; --blue-h:#0077ed;
+  --ink:#1d1d1f; --muted:#6e6e73;
+  --paper:#ffffff; --paper-2:#f5f5f7; --paper-3:#fbfbfd;
+  --night:#000000; --night-2:#101010; --night-3:#1d1d1f;
+  --night-ink:#f5f5f7; --night-muted:#a1a1a6;
+  --hair:rgba(0,0,0,.1); --hair-d:rgba(255,255,255,.12);
+  --r-lg:30px; --r-md:20px; --r-sm:12px;
+  --max:980px; --wide:1200px;
+  --font:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+p,h1,h2,h3,h4{margin:0}
+h1,h2,h3,h4{font-weight:600;letter-spacing:-.03em;line-height:1.06}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+::selection{background:rgba(0,113,227,.24)}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.wide{max-width:var(--wide);margin:0 auto;padding:0 24px}
+section{position:relative}
+.pad{padding:130px 0}
+.pad-sm{padding:96px 0}
+.center{text-align:center}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--blue);margin-bottom:18px}
+.eyebrow.light{color:#2997ff}
+.display{font-size:clamp(42px,6.4vw,76px);font-weight:700;letter-spacing:-.045em;line-height:1.04}
+.display-sm{font-size:clamp(34px,4.6vw,56px);font-weight:700;letter-spacing:-.04em;line-height:1.07}
+.lead{font-size:clamp(18px,2vw,23px);line-height:1.47;color:var(--muted);letter-spacing:-.012em;max-width:720px}
+.muted{color:var(--muted)}
+.blue{color:var(--blue)}
+.mono{font-family:var(--mono)}
+.gradient-text{background:linear-gradient(100deg,#f5f5f7 8%,#a6c8ff 48%,#2997ff 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:980px;background:var(--blue);color:#fff;font-size:17px;font-weight:500;
+  padding:13px 25px;transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
+.btn:hover{background:var(--blue-h);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,113,227,.28)}
+.btn.small{font-size:13px;padding:6px 16px;font-weight:500}
+.btn.ghost{background:transparent;color:var(--blue);padding:13px 6px}
+.btn.ghost:hover{background:transparent;box-shadow:none;text-decoration:underline}
+.btn.ghost.on-dark{color:#2997ff}
+.btn.outline{border:1px solid rgba(255,255,255,.3);background:transparent;color:#f5f5f7}
+.btn.outline:hover{background:rgba(255,255,255,.1);box-shadow:none}
+.arrow{font-size:1.05em;line-height:1;transition:transform .2s ease}
+.btn:hover .arrow,.link:hover .arrow{transform:translateX(3px)}
+.link{color:var(--blue);font-size:19px;font-weight:400;display:inline-flex;gap:6px;align-items:center}
+.link:hover{text-decoration:underline}
+.link.on-dark{color:#2997ff}
+
+/* ==================== Nav ==================== */
+.nav{position:sticky;top:0;z-index:200;height:48px;
+  background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.08);color:#f5f5f7;
+  transition:background .4s ease,color .4s ease,border-color .4s ease}
+.nav.nav-light{background:rgba(251,251,253,.76);color:var(--ink);border-bottom-color:var(--hair)}
+.nav-in{max-width:var(--wide);margin:0 auto;padding:0 24px;height:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{font-size:17px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand-mark{width:19px;height:19px;border:2px solid currentColor;border-radius:5px;position:relative;opacity:.9}
+.brand-mark::after{content:"";position:absolute;left:3px;right:3px;top:5px;height:2px;background:currentColor;
+  box-shadow:0 4px 0 currentColor}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0}
+.nav ul a{font-size:12.5px;opacity:.82;transition:opacity .2s ease;white-space:nowrap}
+.nav ul a:hover{opacity:1}
+.nav .btn{background:var(--blue);color:#fff}
+.nav-right{display:flex;align-items:center;gap:22px}
+@media (max-width:860px){.nav ul{display:none}}
+
+/* ==================== Hero ==================== */
+.hero{background:#000;color:var(--night-ink);overflow:hidden;padding:92px 0 0;text-align:center}
+.hero::before{content:"";position:absolute;inset:auto 0 -30% 0;height:780px;pointer-events:none;
+  background:radial-gradient(58% 60% at 50% 22%,rgba(0,113,227,.20),transparent 70%),
+             radial-gradient(42% 48% at 72% 42%,rgba(94,60,190,.14),transparent 72%)}
+.hero .wrap{position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:500;
+  color:#c7d7ee;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+  border-radius:980px;padding:7px 16px;margin-bottom:30px}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:#2997ff;box-shadow:0 0 10px #2997ff}
+.hero h1{font-size:clamp(46px,8vw,96px);font-weight:700;letter-spacing:-.055em;line-height:1.02;margin:0 auto;max-width:980px}
+.hero .lead{color:#a1a1a6;margin:26px auto 0;max-width:660px;font-size:clamp(18px,2vw,22px)}
+.hero-cta{display:flex;gap:26px;justify-content:center;align-items:center;margin-top:34px;flex-wrap:wrap}
+.hero-foot{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:46px;
+  font-size:13px;color:#86868b;font-family:var(--mono)}
+.hero-foot span{display:flex;align-items:center;gap:8px}
+.hero-foot span::before{content:"";width:5px;height:5px;border-radius:50%;background:#3a7bd5}
+
+/* Terminal */
+.terminal-shell{position:relative;z-index:1;margin:70px auto 0;max-width:920px;padding:0 24px 0;
+  perspective:1400px}
+.terminal{background:linear-gradient(165deg,#1c1c1e,#101012);border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;overflow:hidden;text-align:left;
+  box-shadow:0 44px 100px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.03),0 -1px 60px rgba(0,113,227,.12)}
+.terminal-bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;
+  background:rgba(255,255,255,.045);border-bottom:1px solid rgba(255,255,255,.07)}
+.traffic{width:11px;height:11px;border-radius:50%}
+.traffic.r{background:#ff5f57}.traffic.y{background:#febc2e}.traffic.g{background:#28c840}
+.terminal-title{font-size:12px;color:#86868b;margin-left:auto;margin-right:auto;font-family:var(--mono);letter-spacing:.01em}
+.terminal-body{padding:24px 26px 28px;font-family:var(--mono);font-size:13px;line-height:1.95;color:#e8e8ed;
+  overflow-x:auto;white-space:pre}
+.t-prompt{color:#2997ff}.t-cmd{color:#f5f5f7;font-weight:600}.t-dim{color:#6e6e73}
+.t-green{color:#7dd88f}.t-blue{color:#8fc0ff}.t-amber{color:#f0c674}.t-violet{color:#c9a7ff}
+.terminal-hint{font-family:var(--font);font-size:13px;color:#6e6e73;margin-top:22px;padding-bottom:6px}
+@media (max-width:640px){.terminal-body{font-size:11px;padding:18px 16px 20px;line-height:1.8}
+  .hero{padding-top:64px}.terminal-shell{margin-top:48px}}
+
+/* ==================== Section headers ==================== */
+.sec-head{max-width:760px;margin:0 auto 68px}
+.sec-head .lead{margin:20px auto 0}
+.sec-head.left{margin-left:0;text-align:left}
+.sec-head.left .lead{margin-left:0}
+.on-dark{background:var(--night);color:var(--night-ink)}
+.on-dark .lead{color:#a1a1a6}
+.on-dark .muted{color:#a1a1a6}
+.on-paper{background:var(--paper-2)}
+.hairline{height:1px;background:var(--hair);max-width:var(--max);margin:0 auto}
+.on-dark .hairline{background:var(--hair-d)}
+
+/* ==================== Deploy / steps ==================== */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:#fff;border-radius:var(--r-lg);padding:36px 30px 34px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);border:1px solid rgba(0,0,0,.035)}
+.step-num{font-family:var(--mono);font-size:13px;color:var(--blue);font-weight:600}
+.step h3{font-size:27px;letter-spacing:-.035em;margin:20px 0 12px}
+.step p{font-size:15px;line-height:1.55;color:var(--muted);min-height:70px}
+.code{background:#1d1d1f;color:#f5f5f7;border-radius:12px;padding:14px 16px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow-x:auto;white-space:pre;margin-top:20px}
+.code .c{color:#7dd88f}.code .k{color:#2997ff}.code .s{color:#f0c674}
+.platforms{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:52px}
+.platforms span{font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--hair);
+  border-radius:980px;padding:8px 16px;font-family:var(--mono)}
+@media (max-width:800px){.steps{grid-template-columns:1fr}.step p{min-height:0}}
+
+/* ==================== Models ==================== */
+.models-visual{position:relative;max-width:1000px;margin:0 auto}
+.models-glow{position:absolute;inset:-12% 0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(0,113,227,.20),rgba(94,60,190,.08) 60%,transparent 100%);filter:blur(28px)}
+.pipeline{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pipe{background:linear-gradient(160deg,#1c1c1e,#141416);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r-md);padding:28px 24px;text-align:left}
+.pipe-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(41,151,255,.12);border:1px solid rgba(41,151,255,.24);margin-bottom:22px}
+.pipe-icon svg{width:22px;height:22px;stroke:#2997ff;fill:none;stroke-width:1.6}
+.pipe .tag{font-family:var(--mono);font-size:11px;color:#2997ff;letter-spacing:.05em;text-transform:uppercase}
+.pipe h3{font-size:22px;margin:10px 0 8px}
+.pipe p{font-size:13.5px;line-height:1.55;color:#a1a1a6}
+.pipe-flow{position:relative;display:flex;justify-content:center;gap:14px;margin:16px 0 0}
+.pipe-flow i{width:33%;height:1px;background:linear-gradient(90deg,transparent,rgba(41,151,255,.55),transparent)}
+.models-note{position:relative;display:flex;gap:14px;align-items:flex-start;max-width:760px;margin:46px auto 0;
+  padding:22px 26px;border:1px solid rgba(255,255,255,.1);border-radius:var(--r-md);background:rgba(255,255,255,.035)}
+.models-note svg{flex:none;width:20px;height:20px;stroke:#2997ff;fill:none;stroke-width:1.7;margin-top:2px}
+.models-note p{font-size:14.5px;line-height:1.55;color:#c7c7cc}
+.models-note code{font-family:var(--mono);font-size:12.5px;color:#8fc0ff}
+@media (max-width:800px){.pipeline{grid-template-columns:1fr}.pipe-flow{display:none}}
+
+/* ==================== Two ways / API ==================== */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.duo-card{background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:var(--r-lg);
+  overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.duo-head{padding:36px 34px 0}
+.duo-kicker{font-family:var(--mono);font-size:12px;color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
+.duo-head h3{font-size:32px;letter-spacing:-.04em;margin:14px 0 12px}
+.duo-head p{font-size:15.5px;line-height:1.55;color:var(--muted)}
+.duo-code{margin:26px 34px 34px;background:#f5f5f7;border-radius:12px;padding:18px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.85;color:#1d1d1f;white-space:pre;overflow-x:auto}
+.duo-code .k{color:#0071e3}.d-code .c{color:#6e6e73}
+.api-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:38px;justify-content:center}
+.api-strip span{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--hair);
+  border-radius:980px;padding:9px 16px;color:#1d1d1f}
+.api-strip span b{color:var(--blue);font-weight:600}
+@media (max-width:880px){.duo{grid-template-columns:1fr}}
+
+/* Scan + JSON visual */
+.ocr-demo{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch;max-width:1060px;margin:0 auto}
+.scan{background:#fff;border-radius:var(--r-lg);padding:36px;box-shadow:0 30px 80px rgba(0,0,0,.18);
+  border:1px solid rgba(255,255,255,.5);position:relative;min-height:390px}
+.scan-doc{background:#fbfbfd;border:1px solid #e8e8ed;border-radius:8px;padding:34px 30px;height:100%}
+.scan-doc .doc-kicker{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#86868b;font-family:var(--mono)}
+.scan-doc .doc-title{font-size:24px;font-weight:700;letter-spacing:-.03em;margin:12px 0 22px}
+.scan-line{position:relative;display:inline-block;padding:3px 5px;margin:0 0 10px;
+  font-size:14px;color:#3a3a3c;border:1px solid rgba(0,113,227,.55);border-radius:3px;
+  background:rgba(0,113,227,.055)}
+.scan-line::after{content:attr(data-score);position:absolute;right:-1px;top:-17px;
+  font-family:var(--mono);font-size:9px;color:#fff;background:var(--blue);padding:1px 5px;border-radius:3px 3px 0 0}
+.scan-line.alt{border-color:rgba(147,91,255,.55);background:rgba(147,91,255,.05)}
+.scan-line.alt::after{background:#935bff}
+.scan-plain{font-size:13.5px;color:#86868b;margin:6px 0 14px}
+.json-panel{background:#101012;border:1px solid rgba(255,255,255,.1);border-radius:var(--r-lg);
+  padding:32px 30px;font-family:var(--mono);font-size:12.5px;line-height:1.85;color:#e8e8ed;
+  overflow-x:auto;white-space:pre;box-shadow:0 30px 80px rgba(0,0,0,.18)}
+.json-panel .key{color:#8fc0ff}.json-panel .str{color:#7dd88f}.json-panel .num{color:#f0c674}
+.json-panel .punc{color:#86868b}
+.json-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:#6e6e73;margin-bottom:18px}
+@media (max-width:880px){.ocr-demo{grid-template-columns:1fr}}
+
+/* ==================== Privacy ==================== */
+.privacy{background:radial-gradient(70% 90% at 50% 0%,#10213a 0%,#000 62%);color:var(--night-ink)}
+.privacy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:70px}
+.privacy-item{border-top:1px solid rgba(255,255,255,.18);padding-top:24px}
+.privacy-item .num{font-family:var(--mono);font-size:13px;color:#2997ff}
+.privacy-item h3{font-size:24px;margin:18px 0 12px}
+.privacy-item p{font-size:15px;line-height:1.6;color:#a1a1a6}
+.local-badge{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;
+  color:#8fc0ff;border:1px solid rgba(41,151,255,.3);background:rgba(41,151,255,.08);
+  border-radius:980px;padding:10px 18px;margin-top:34px}
+.local-badge .pulse{width:7px;height:7px;border-radius:50%;background:#2997ff;box-shadow:0 0 12px #2997ff}
+@media (max-width:800px){.privacy-grid{grid-template-columns:1fr;gap:38px}}
+
+/* ==================== Feature bento ==================== */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(230px,auto);gap:18px}
+.tile{background:#fff;border-radius:var(--r-lg);padding:34px 32px;overflow:hidden;
+  border:1px solid rgba(0,0,0,.035);display:flex;flex-direction:column}
+.tile.wide{grid-column:span 2}
+.tile.dark{background:#101012;color:var(--night-ink);border-color:rgba(255,255,255,.06)}
+.tile.dark p{color:#a1a1a6}
+.tile .ico{width:40px;height:40px;border-radius:12px;background:#eef5ff;display:grid;place-items:center;
+  margin-bottom:auto}
+.tile.dark .ico{background:rgba(41,151,255,.14)}
+.tile .ico svg{width:21px;height:21px;stroke:var(--blue);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile.dark .ico svg{stroke:#2997ff}
+.tile h3{font-size:23px;letter-spacing:-.035em;margin:26px 0 10px}
+.tile p{font-size:14.5px;line-height:1.55;color:var(--muted);max-width:430px}
+.tile .meta{font-family:var(--mono);font-size:12px;color:var(--blue);margin-top:16px}
+.tile.dark .meta{color:#8fc0ff}
+.platform-map{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.platform-map span{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:6px 10px;color:#d2d2d7}
+.attest{display:flex;align-items:center;gap:14px;margin-top:24px;padding:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px}
+.attest svg{width:22px;height:22px;stroke:#7dd88f;fill:none;stroke-width:1.7;flex:none}
+.attest span{font-family:var(--mono);font-size:11.5px;color:#d2d2d7;line-height:1.5;word-break:break-all}
+@media (max-width:900px){.bento{grid-template-columns:1fr 1fr}.tile.wide{grid-column:span 2}}
+@media (max-width:620px){.bento{grid-template-columns:1fr}.tile.wide{grid-column:span 1}}
+
+/* ==================== Specs ==================== */
+.specs{max-width:860px;margin:0 auto;border-top:1px solid var(--hair)}
+.spec-row{display:grid;grid-template-columns:220px 1fr;gap:24px;padding:20px 4px;
+  border-bottom:1px solid var(--hair);font-size:15.5px}
+.spec-row dt{font-weight:600;letter-spacing:-.01em}
+.spec-row dd{margin:0;color:var(--muted);line-height:1.5}
+.spec-row dd .mono{font-size:13px;color:var(--ink)}
+@media (max-width:620px){.spec-row{grid-template-columns:1fr;gap:6px}}
+
+/* ==================== Skip link ==================== */
+.skip{position:absolute;left:-9999px;top:0;z-index:300;background:#fff;color:var(--blue);
+  font-size:14px;padding:10px 16px;border-radius:0 0 10px 0}
+.skip:focus{left:0}
+
+/* ==================== FAQ ==================== */
+.faq-list{max-width:840px;margin:0 auto;border-top:1px solid var(--hair)}
+.faq-item{border-bottom:1px solid var(--hair)}
+.faq-item summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;
+  padding:24px 44px 24px 4px;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  font-size:25px;font-weight:300;color:var(--blue)}
+.faq-item[open] summary::after{content:"\2212"}
+.faq-item p{font-size:15.5px;line-height:1.62;color:var(--muted);padding:0 44px 26px 4px;max-width:780px}
+.faq-item .mono{font-size:13.5px;color:var(--ink)}
+.faq-item a{color:var(--blue)}
+.faq-item a:hover{text-decoration:underline}
+
+/* ==================== Install ==================== */
+.install{background:var(--paper-2)}
+.tabs{display:flex;gap:6px;justify-content:center;background:#e8e8ed;border-radius:980px;
+  padding:5px;width:max-content;max-width:100%;margin:0 auto 34px}
+.tab{font-size:14px;font-weight:500;color:#1d1d1f;border-radius:980px;padding:9px 22px;
+  transition:background .25s ease,box-shadow .25s ease}
+.tab.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.install-card{max-width:760px;margin:0 auto;background:#fff;border-radius:var(--r-lg);
+  padding:44px 46px 40px;box-shadow:0 18px 60px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.035)}
+.install-card h3{font-size:28px;letter-spacing:-.035em}
+.install-card .desc{font-size:15px;color:var(--muted);line-height:1.55;margin-top:10px}
+.cmd-box{position:relative;background:#1d1d1f;color:#f5f5f7;border-radius:14px;
+  padding:20px 58px 20px 22px;font-family:var(--mono);font-size:13px;line-height:1.9;
+  white-space:pre;overflow-x:auto;margin-top:26px}
+.cmd-box .c{color:#6e6e73}.cmd-box .k{color:#2997ff}
+.copy{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:9px;
+  background:rgba(255,255,255,.09);display:grid;place-items:center;transition:background .2s ease}
+.copy:hover{background:rgba(255,255,255,.2)}
+.copy svg{width:16px;height:16px;stroke:#f5f5f7;fill:none;stroke-width:1.6}
+.copy.done{background:rgba(125,216,143,.22)}
+.copy.done svg{stroke:#7dd88f}
+.install-note{font-size:13px;color:var(--muted);margin-top:20px;line-height:1.6}
+.install-actions{display:flex;gap:22px;justify-content:center;align-items:center;margin-top:38px;flex-wrap:wrap}
+.panel{display:none}.panel.active{display:block}
+@media (max-width:620px){.install-card{padding:30px 22px}.cmd-box{font-size:11.5px}}
+
+/* ==================== Footer ==================== */
+footer{background:var(--paper-2);color:var(--muted);font-size:12.5px;line-height:1.7;padding:34px 0 46px}
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 0;margin-bottom:20px}
+.footer-links a{color:#515154;padding:0 12px;border-right:1px solid #d2d2d7}
+.footer-links a:first-child{padding-left:0}
+.footer-links a:last-child{border:0}
+.footer-links a:hover{text-decoration:underline;color:var(--ink)}
+.footer-bottom{border-top:1px solid #d2d2d7;padding-top:20px;display:flex;justify-content:space-between;
+  gap:18px;flex-wrap:wrap}
+
+/* ==================== Reveal ==================== */
+.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+.js .reveal.in{opacity:1;transform:none}
+.js .reveal.d1{transition-delay:.09s}.js .reveal.d2{transition-delay:.18s}.js .reveal.d3{transition-delay:.27s}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+<a class="skip" href="#overview">Skip to content</a>
+
+<!-- ==================== Nav ==================== -->
+<nav class="nav" id="nav" aria-label="Main navigation">
+  <div class="nav-in">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span>RapidOCR CLI</a>
+    <ul>
+      <li><a href="#deploy">Deploy</a></li>
+      <li><a href="#models">Models</a></li>
+      <li><a href="#api">API</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#specs">Tech Specs</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-right"><a class="btn small" href="#install">Download</a></div>
+  </div>
+</nav>
+
+<!-- ==================== Hero ==================== -->
+<main id="content">
+<section class="hero" id="overview" data-nav="dark" aria-labelledby="hero-title">
+  <div class="wrap">
+    <span class="hero-badge"><span class="dot"></span>RapidOCR 3.10.1 &nbsp;·&nbsp; Apache-2.0 &nbsp;·&nbsp; macOS, Linux, Windows</span>
+    <h1 id="hero-title"><span class="gradient-text">State-of-the-art OCR.</span><br>One download.</h1>
+    <p class="lead">State-of-the-art PaddleOCR-derived ONNX models, an OCR command line tool, and a local OCR API in one self-contained executable. Unzip it, run it, read text. No Python, no dependencies, no setup.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#install">Get RapidOCR <span class="arrow" aria-hidden="true">›</span></a>
+      <a class="link on-dark" href="#deploy">See how it works <span class="arrow" aria-hidden="true">›</span></a>
+    </div>
+    <div class="hero-foot">
+      <span>No Python</span><span>No pip install</span><span>No PaddlePaddle</span><span>No GPU</span><span>No network</span>
+    </div>
+  </div>
+
+  <div class="terminal-shell reveal">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="traffic r"></span><span class="traffic y"></span><span class="traffic g"></span>
+        <span class="terminal-title">rapidocr — zsh — 80×24</span>
+      </div>
+      <div class="terminal-body"><span class="t-prompt">$</span> <span class="t-cmd">brew install AwesomeDog/tap/rapidocr</span>
+<span class="t-dim">==&gt; Fetching AwesomeDog/tap/rapidocr</span>
+<span class="t-green">🍺  rapidocr was installed</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">rapidocr -img invoice.png</span>
+<span class="t-blue">[[17.0, 38.0], [95.0, 37.0], [95.0, 55.0], [17.0, 56.0]]</span>
+   <span class="t-amber">INVOICE  #2026-0481</span>  <span class="t-violet">0.98</span>
+   <span class="t-amber">Total due   ¥ 2,480.00</span>  <span class="t-violet">0.96</span>
+   <span class="t-amber">Thank you for your business</span>  <span class="t-violet">0.94</span>
+<span class="t-dim">elapse: 0.24s · models loaded locally · offline</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">rapidocr serve --open</span>
+<span class="t-green">INFO:  Uvicorn running on http://127.0.0.1:9003</span></div>
+    </div>
+    <p class="terminal-hint">One executable. Three commands. OCR in under a second.</p>
+  </div>
+</section>
+
+<!-- ==================== Deploy ==================== -->
+<section class="pad on-paper" id="deploy" data-nav="light" aria-labelledby="deploy-title">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Zero-install deployment</p>
+      <h2 class="display-sm" id="deploy-title">From download to<br>first result in three steps.</h2>
+      <p class="lead">Every runtime piece travels inside the archive: Python, ONNX Runtime, the detection, classification and recognition models, the HTTP server, and the browser UI. Your machine supplies the executable and nothing else.</p>
+    </div>
+
+    <div class="steps">
+      <article class="step reveal">
+        <div class="step-num">01 / GET IT</div>
+        <h3>One archive</h3>
+        <p>Install with your package manager, or download a single archive for your platform.</p>
+        <div class="code"><span class="c"># macOS (Apple Silicon)</span>
+brew install AwesomeDog/tap/rapidocr</div>
+      </article>
+      <article class="step reveal d1">
+        <div class="step-num">02 / RUN IT</div>
+        <h3>One command</h3>
+        <p>No environment to create, no weights to fetch. The executable is ready the moment it lands.</p>
+        <div class="code">rapidocr <span class="k">-img</span> photo.png
+rapidocr <span class="k">--list-langs</span>
+rapidocr <span class="k">check</span></div>
+      </article>
+      <article class="step reveal d2">
+        <div class="step-num">03 / SCALE IT</div>
+        <h3>One service</h3>
+        <p>Turn the same binary into a local OCR endpoint with a browser UI and Swagger docs.</p>
+        <div class="code">rapidocr serve <span class="k">--host</span> 0.0.0.0 \
+              <span class="k">--port</span> 9003</div>
+      </article>
+    </div>
+
+    <div class="platforms reveal">
+      <span>macOS arm64</span><span>Linux x86_64</span><span>Linux arm64</span>
+      <span>Windows x86_64</span><span>Windows arm64</span>
+      <span>Homebrew</span><span>winget</span><span>tar.gz / zip</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Models ==================== -->
+<section class="pad on-dark" id="models" data-nav="dark" aria-labelledby="models-title">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow light">PaddleOCR models</p>
+      <h2 class="display-sm" id="models-title">SOTA accuracy.<br><span class="gradient-text">Zero setup.</span></h2>
+      <p class="lead">RapidOCR runs PaddleOCR-derived state-of-the-art OCR models converted to ONNX, executed with ONNX Runtime. Detection, classification and recognition ship inside the archive, so CPU-only machines get accurate Chinese and English recognition out of the box.</p>
+    </div>
+
+    <div class="models-visual reveal">
+      <div class="models-glow"></div>
+      <div class="pipeline">
+        <div class="pipe">
+          <div class="pipe-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h7M7 16h4"/></svg></div>
+          <div class="tag">01 · Det</div>
+          <h3>Text detection</h3>
+          <p>Locates text regions and returns precise four-point box coordinates for every line.</p>
+        </div>
+        <div class="pipe">
+          <div class="pipe-icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+          <div class="tag">02 · Cls</div>
+          <h3>Orientation</h3>
+          <p>Classifies direction so rotated and vertical text is read the right way up.</p>
+        </div>
+        <div class="pipe">
+          <div class="pipe-icon"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></div>
+          <div class="tag">03 · Rec</div>
+          <h3>Recognition</h3>
+          <p>Reads each region into text with a confidence score, tuned for Chinese and English.</p>
+        </div>
+      </div>
+      <div class="pipe-flow"><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="models-note reveal">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      <p>Bring your own models, too. PaddleOCR-trained or fine-tuned models can be deployed through RapidOCR after conversion to ONNX. Set <code>RAPIDOCR_MODEL_DIR</code> to a shared model directory and use <code>rapidocr download_models</code> for other languages, versions or sizes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Two ways in ==================== -->
+<section class="pad" id="api" data-nav="light" aria-labelledby="api-title">
+  <div class="wide">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">OCR CLI &amp; HTTP API</p>
+      <h2 class="display-sm" id="api-title">A command line.<br>And an API.</h2>
+      <p class="lead">Use the terminal when you want speed, and the HTTP server when you want to integrate. Both ship in the same executable, powered by the same models.</p>
+    </div>
+
+    <div class="duo">
+      <article class="duo-card reveal">
+        <div class="duo-head">
+          <div class="duo-kicker">Command line</div>
+          <h3>Familiar flags</h3>
+          <p>Upstream RapidOCR arguments work unchanged, so existing documentation and scripts carry straight over. Tune thresholds, choose a language, or export a visualization.</p>
+        </div>
+        <div class="duo-code">rapidocr <span class="k">-img</span> scan.png --lang_type en
+rapidocr <span class="k">-img</span> invoice.jpg --text_score 0.6
+rapidocr <span class="k">-img</span> photo.png -vis --vis_save_dir ./out
+rapidocr config  <span class="c"># write default_rapidocr.yaml</span></div>
+      </article>
+      <article class="duo-card reveal d1">
+        <div class="duo-head">
+          <div class="duo-kicker">rapidocr serve</div>
+          <h3>Local HTTP API</h3>
+          <p>One command starts FastAPI with an interactive web UI, Swagger documentation, a health check, and a JSON OCR endpoint with typed parameters.</p>
+        </div>
+        <div class="duo-code">POST <span class="k">/api/ocr</span>   {"image": "&lt;base64&gt;"}
+GET  <span class="k">/</span>         browser UI · drag, drop, paste
+GET  <span class="k">/docs</span>     interactive Swagger docs
+GET  <span class="k">/health</span>   {"status": "ok"}</div>
+      </article>
+    </div>
+
+    <div class="api-strip reveal">
+      <span><b>use_det</b></span><span><b>use_cls</b></span><span><b>use_rec</b></span>
+      <span><b>text_score</b></span><span><b>box_thresh</b></span><span><b>unclip_ratio</b></span>
+      <span><b>return_word_box</b></span><span><b>return_single_char_box</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Result demo ==================== -->
+<section class="pad-sm on-dark" id="output" data-nav="dark" aria-labelledby="output-title">
+  <div class="wide">
+    <div class="sec-head center reveal">
+      <p class="eyebrow light">Structured OCR output</p>
+      <h2 class="display-sm" id="output-title">Every line.<br>Every coordinate. Every score.</h2>
+      <p class="lead">Structured JSON from the upstream engine: box corners, recognized text, confidence, elapsed time, and optional word-level or single-character boxes.</p>
+    </div>
+
+    <div class="ocr-demo">
+      <div class="scan reveal">
+        <div class="scan-doc">
+          <div class="doc-kicker">Acme Labs · Receipt</div>
+          <div class="doc-title">INVOICE #2026-0481</div>
+          <div><span class="scan-line" data-score="0.98">OCR Service — Annual Plan</span></div>
+          <div><span class="scan-line alt" data-score="0.96">Total due   ¥ 2,480.00</span></div>
+          <p class="scan-plain">Issued 12 December 2026 · Shenzhen</p>
+          <div><span class="scan-line" data-score="0.94">Thank you for your business</span></div>
+        </div>
+      </div>
+      <div class="json-panel reveal d1"><div class="json-label">POST /api/ocr → 200 OK</div>{
+  <span class="key">"results"</span><span class="punc">: [</span>
+    {
+      <span class="key">"box"</span><span class="punc">:</span> [[17.0, 38.0], [95.0, 37.0],
+              [95.0, 55.0], [17.0, 56.0]],
+      <span class="key">"txt"</span><span class="punc">:</span> <span class="str">"OCR Service — Annual Plan"</span>,
+      <span class="key">"score"</span><span class="punc">:</span> <span class="num">0.98</span>
+    },
+    {
+      <span class="key">"box"</span><span class="punc">:</span> [[17.0, 62.0], [88.0, 61.0],
+              [88.0, 79.0], [17.0, 80.0]],
+      <span class="key">"txt"</span><span class="punc">:</span> <span class="str">"Total due   ¥ 2,480.00"</span>,
+      <span class="key">"score"</span><span class="punc">:</span> <span class="num">0.96</span>
+    }
+  <span class="punc">],</span>
+  <span class="key">"elapse"</span><span class="punc">:</span> <span class="num">0.24</span>
+}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Privacy ==================== -->
+<section class="pad privacy" id="privacy" data-nav="dark" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow light">Offline &amp; private OCR</p>
+      <h2 class="display-sm" id="privacy-title">Your images stay<br>on your machine.</h2>
+      <p class="lead">The default models are bundled in the archive. The server listens on localhost by default. Documents, screenshots and scans never need to leave the computer that runs OCR.</p>
+      <div class="local-badge"><span class="pulse"></span>http://127.0.0.1:9003</div>
+    </div>
+    <div class="privacy-grid">
+      <div class="privacy-item reveal">
+        <div class="num">01</div>
+        <h3>Offline from the start</h3>
+        <p>Detection, classification and recognition ONNX models live under <span class="mono">_internal/rapidocr/models/</span>. First run needs no download and no network access.</p>
+      </div>
+      <div class="privacy-item reveal d1">
+        <div class="num">02</div>
+        <h3>Local by default</h3>
+        <p><span class="mono">--host 127.0.0.1</span> is the default. Use <span class="mono">0.0.0.0</span> only when you want LAN or container access, on your own terms.</p>
+      </div>
+      <div class="privacy-item reveal d2">
+        <div class="num">03</div>
+        <h3>CPU only</h3>
+        <p>ONNX Runtime does the inference. No CUDA, no drivers, no GPU, no framework installation, no cloud account.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Features ==================== -->
+<section class="pad on-paper" id="features" data-nav="light" aria-labelledby="features-title">
+  <div class="wide">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Built for deployment</p>
+      <h2 class="display-sm" id="features-title">Built for real<br>deployments.</h2>
+      <p class="lead">Five platforms, upstream-compatible arguments, verified release artifacts, and a version that tracks the engine itself.</p>
+    </div>
+
+    <div class="bento">
+      <article class="tile dark wide reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+        <h3>Five platforms, one release</h3>
+        <p>Every tagged release is built, smoke-tested and published for each target in parallel. A failing platform blocks the release.</p>
+        <div class="platform-map">
+          <span>macOS arm64</span><span>Linux x86_64</span><span>Linux arm64</span>
+          <span>Windows x86_64</span><span>Windows arm64</span>
+        </div>
+      </article>
+
+      <article class="tile reveal d1">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/><circle cx="19" cy="17" r="2"/></svg></div>
+        <h3>Drop-in CLI</h3>
+        <p>Uses upstream RapidOCR argument names, so your existing command lines and docs keep working.</p>
+        <div class="meta">rapidocr --help</div>
+      </article>
+
+      <article class="tile reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Verified artifacts</h3>
+        <p>GitHub build provenance attestations and an offline smoke test on every archive before publishing.</p>
+      </article>
+
+      <article class="tile dark reveal d1">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></div>
+        <h3>Always current</h3>
+        <p>A daily automated check follows upstream RapidOCR releases and cuts a new build when the engine moves.</p>
+        <div class="meta">rapidocr 3.10.1</div>
+      </article>
+
+      <article class="tile reveal d2">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></svg></div>
+        <h3>Browser UI included</h3>
+        <p>Drag, drop, paste or pick an image. Copy plain text, inspect raw JSON, and adjust thresholds in the page.</p>
+        <div class="meta">GET /</div>
+      </article>
+
+      <article class="tile dark wide reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></div>
+        <h3>Open, verifiable, Apache-2.0</h3>
+        <p>The packaging is open source, the pin is public, and each release archive carries build provenance you can check yourself.</p>
+        <div class="attest">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>gh attestation verify rapidocr-macos-arm64.tar.gz --repo AwesomeDog/RapidOCR-CLI</span>
+        </div>
+      </article>
+
+      <article class="tile reveal d1">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></div>
+        <h3>Built on giants</h3>
+        <p>RapidOCR, PaddleOCR models, ONNX Runtime, FastAPI and Uvicorn, wrapped into one executable.</p>
+        <div class="meta">ONNX · CPU</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Specs ==================== -->
+<section class="pad-sm" id="specs" data-nav="light" aria-labelledby="specs-title">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Technical specifications</p>
+      <h2 class="display-sm" id="specs-title">Under the hood.</h2>
+    </div>
+    <dl class="specs reveal">
+      <div class="spec-row"><dt>OCR engine</dt><dd>RapidOCR <span class="mono">3.10.1</span>, version-pinned to the upstream package</dd></div>
+      <div class="spec-row"><dt>Models</dt><dd>PaddleOCR-derived detection, classification and recognition models, converted to ONNX and bundled in the archive</dd></div>
+      <div class="spec-row"><dt>Inference</dt><dd>ONNX Runtime, CPU only. Chinese and English recognition out of the box</dd></div>
+      <div class="spec-row"><dt>Interfaces</dt><dd><span class="mono">rapidocr</span> CLI and <span class="mono">rapidocr serve</span> HTTP server (FastAPI + Uvicorn)</dd></div>
+      <div class="spec-row"><dt>Endpoints</dt><dd><span class="mono">/</span> web UI · <span class="mono">/api/ocr</span> · <span class="mono">/health</span> · <span class="mono">/docs</span></dd></div>
+      <div class="spec-row"><dt>Default port</dt><dd><span class="mono">9003</span>, bound to <span class="mono">127.0.0.1</span></dd></div>
+      <div class="spec-row"><dt>Response</dt><dd>JSON with box coordinates, text, confidence, elapsed time, and optional word results</dd></div>
+      <div class="spec-row"><dt>Platforms</dt><dd>macOS arm64, Linux x86_64 / arm64, Windows x86_64 / arm64</dd></div>
+      <div class="spec-row"><dt>Install</dt><dd>Homebrew, winget, or a single release archive</dd></div>
+      <div class="spec-row"><dt>License</dt><dd>Apache-2.0. RapidOCR and its models follow their own licenses</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ==================== FAQ ==================== -->
+<section class="pad-sm" id="faq" data-nav="light" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Frequently asked questions</p>
+      <h2 class="display-sm" id="faq-title">Questions, answered.</h2>
+      <p class="lead">The essentials of installing, running and deploying RapidOCR CLI for offline OCR.</p>
+    </div>
+    <div class="faq-list reveal">
+      <details class="faq-item">
+        <summary>What is RapidOCR CLI?</summary>
+        <p>RapidOCR CLI is a standalone OCR command line tool and HTTP server. It packages the RapidOCR engine, its default ONNX models, ONNX Runtime, a FastAPI server and a browser UI into one self-contained executable for macOS, Linux and Windows. See the <a href="https://github.com/AwesomeDog/RapidOCR-CLI#readme" target="_blank" rel="noopener">documentation</a> for the full command reference.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does RapidOCR CLI require Python, pip or PaddlePaddle?</summary>
+        <p>No. One archive contains a single executable named <span class="mono">rapidocr</span>. There is no system Python, virtualenv, pip install, or PaddleOCR and PaddlePaddle setup. Homebrew, winget and the release archive are the supported install paths.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which OCR models does RapidOCR CLI use?</summary>
+        <p>It runs <a href="https://github.com/PaddlePaddle/PaddleOCR" target="_blank" rel="noopener">PaddleOCR</a>-derived state-of-the-art OCR models converted to ONNX with ONNX Runtime. Detection, classification and recognition models ship inside the archive, giving accurate Chinese and English text recognition on CPU-only machines. PaddleOCR-trained or fine-tuned models can be deployed after conversion to ONNX.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can RapidOCR CLI run offline, and where do my images go?</summary>
+        <p>Yes. The default models are bundled under <span class="mono">_internal/rapidocr/models/</span>, so OCR works without network access. The HTTP server binds to <span class="mono">127.0.0.1</span> by default, and images stay on the machine that runs the OCR.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I use the local OCR API?</summary>
+        <p>Run <span class="mono">rapidocr serve</span>. FastAPI starts on port 9003 with an interactive browser UI at <span class="mono">/</span>, Swagger documentation at <span class="mono">/docs</span>, a health check at <span class="mono">/health</span>, and <span class="mono">POST /api/ocr</span> that accepts a base64 image and returns JSON with box coordinates, text, confidence and elapsed time.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which platforms and package managers are supported?</summary>
+        <p>Builds are published for macOS arm64, Linux x86_64, Linux arm64, Windows x86_64 and Windows arm64. macOS installs with <span class="mono">brew install AwesomeDog/tap/rapidocr</span>, Windows installs with <span class="mono">winget install AwesomeDog.rapidocr</span>, and Linux uses a single tar.gz archive. All options are on the <a href="https://github.com/AwesomeDog/RapidOCR-CLI/releases" target="_blank" rel="noopener">releases page</a>.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is RapidOCR CLI free and open source?</summary>
+        <p>Yes. The packaging is Apache-2.0 licensed and the release archives carry GitHub build provenance attestations that can be checked with <span class="mono">gh attestation verify</span>. <a href="https://github.com/RapidAI/RapidOCR" target="_blank" rel="noopener">RapidOCR</a> and its models are distributed by the RapidOCR project under their own licenses.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Install ==================== -->
+<section class="pad install" id="install" data-nav="light" aria-labelledby="install-title">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Download &amp; install</p>
+      <h2 class="display-sm" id="install-title">OCR in one line.</h2>
+      <p class="lead">Pick your platform. The models, the runtime and the server are already inside.</p>
+    </div>
+
+    <div class="tabs reveal" role="tablist" aria-label="Platform">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="mac">macOS</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="win">Windows</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="linux">Linux</button>
+    </div>
+
+    <div class="install-card reveal">
+      <div class="panel active" id="panel-mac">
+        <h3>macOS (Apple Silicon)</h3>
+        <p class="desc">Homebrew installs the <span class="mono">rapidocr</span> executable and the bundled models on your PATH.</p>
+        <div class="cmd-box">brew install AwesomeDog/tap/rapidocr<button class="copy" aria-label="Copy install command" data-copy="brew install AwesomeDog/tap/rapidocr"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h8"/></svg></button></div>
+        <p class="install-note">Then try <span class="mono">rapidocr -img photo.png</span> or <span class="mono">rapidocr serve --open</span>.</p>
+      </div>
+
+      <div class="panel" id="panel-win">
+        <h3>Windows</h3>
+        <p class="desc">winget installs the <span class="mono">rapidocr.exe</span> executable and the bundled models.</p>
+        <div class="cmd-box">winget install AwesomeDog.rapidocr<button class="copy" aria-label="Copy install command" data-copy="winget install AwesomeDog.rapidocr"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h8"/></svg></button></div>
+        <p class="install-note">Open a new terminal after installing so the command is on PATH. x86_64 and arm64 builds are available.</p>
+      </div>
+
+      <div class="panel" id="panel-linux">
+        <h3>Linux</h3>
+        <p class="desc">Download the archive for your architecture, extract it, and add the folder to your PATH.</p>
+        <div class="cmd-box"><span class="c"># x86_64 · use rapidocr-linux-arm64.tar.gz on arm64</span>
+curl -fLO https://github.com/AwesomeDog/RapidOCR-CLI/releases/latest/download/rapidocr-linux-x86_64.tar.gz
+tar -xzf rapidocr-linux-x86_64.tar.gz
+cd rapidocr-linux-x86_64 &amp;&amp; chmod +x rapidocr<button class="copy" aria-label="Copy install command" data-copy="curl -fLO https://github.com/AwesomeDog/RapidOCR-CLI/releases/latest/download/rapidocr-linux-x86_64.tar.gz
+tar -xzf rapidocr-linux-x86_64.tar.gz
+cd rapidocr-linux-x86_64 && chmod +x rapidocr"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h8"/></svg></button></div>
+        <p class="install-note">Release archives drop the executable bit, so <span class="mono">chmod +x</span> is needed once after extracting. Homebrew and winget handle it for you.</p>
+      </div>
+    </div>
+
+    <div class="install-actions reveal">
+      <a class="btn" href="https://github.com/AwesomeDog/RapidOCR-CLI/releases/latest" target="_blank" rel="noopener">All releases <span class="arrow" aria-hidden="true">›</span></a>
+      <a class="link" href="https://github.com/AwesomeDog/RapidOCR-CLI#readme" target="_blank" rel="noopener">Read the documentation <span class="arrow" aria-hidden="true">›</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ==================== Footer ==================== -->
+<footer data-nav="light">
+  <div class="wide">
+    <div class="footer-links">
+      <a href="https://github.com/AwesomeDog/RapidOCR-CLI" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/AwesomeDog/RapidOCR-CLI/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/AwesomeDog/RapidOCR-CLI#readme" target="_blank" rel="noopener">Documentation</a>
+      <a href="https://github.com/RapidAI/RapidOCR" target="_blank" rel="noopener">RapidOCR</a>
+      <a href="https://github.com/PaddlePaddle/PaddleOCR" target="_blank" rel="noopener">PaddleOCR</a>
+      <a href="https://github.com/AwesomeDog/RapidOCR-CLI/blob/prod/LICENSE" target="_blank" rel="noopener">License</a>
+    </div>
+    <div class="footer-bottom">
+      <span>Copyright © 2026 AwesomeDog. Licensed under Apache-2.0.</span>
+      <span>Built on RapidOCR and PaddleOCR-derived ONNX models. RapidOCR and its models are distributed by the RapidOCR project under their own licenses.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Scroll reveal, with a plain fallback so content is never stuck hidden
+  var items = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var show = function (el) { el.classList.add('in'); };
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+    // Reveal whatever is already on screen, and unhide the rest if the
+    // observer never runs (background tab, headless renderer, print).
+    requestAnimationFrame(function () {
+      items.forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.95) show(el);
+      });
+    });
+    setTimeout(function () { items.forEach(show); }, 2500);
+  } else {
+    items.forEach(show);
+  }
+
+  // Nav theme follows the section under it
+  var nav = document.getElementById('nav');
+  var zones = document.querySelectorAll('[data-nav]');
+  if ('IntersectionObserver' in window) {
+    var navIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          nav.classList.toggle('nav-light', e.target.getAttribute('data-nav') === 'light');
+        }
+      });
+    }, { rootMargin: '-48px 0px -92% 0px', threshold: 0 });
+    zones.forEach(function (z) { navIo.observe(z); });
+  }
+
+  // Platform tabs
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+      tab.classList.add('active'); tab.setAttribute('aria-selected', 'true');
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Copy install command
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var done = function () {
+        btn.classList.add('done');
+        setTimeout(function () { btn.classList.remove('done'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
