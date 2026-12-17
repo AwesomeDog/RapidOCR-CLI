@@ -87,6 +87,27 @@
       line-height: 1.65;
     }
 
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 14px 0 0;
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .doc-link:hover {
+      text-decoration: underline;
+    }
+
+    .doc-link:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
     .status-pill {
       flex: 0 0 auto;
       display: inline-flex;
@@ -567,6 +588,7 @@
         <p class="eyebrow">Standalone RapidOCR Server</p>
         <h1 id="page-title">Drop an image and run OCR instantly.</h1>
         <p class="subtitle">This page is bundled inside the RapidOCR binary. It sends a JSON request with a base64 image to <code>/api/ocr</code> and renders recognized text, confidence scores, and box coordinates. Choose, paste, or drop an image to start OCR automatically. The first request may take longer while models cached and initialized.</p>
+        <a class="doc-link" href="/docs" target="_blank" rel="noopener">API documentation <span aria-hidden="true">↗</span></a>
       </div>
       <div id="healthPill" class="status-pill" title="Checking the OCR server health..." role="status" aria-live="polite">
         <span class="status-dot" aria-hidden="true"></span>
