@@ -110,6 +110,17 @@
       box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.14);
     }
 
+    .status-pill.is-offline {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.35);
+      background: var(--danger-soft);
+    }
+
+    .status-pill.is-offline .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.14);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
@@ -557,9 +568,9 @@
         <h1 id="page-title">Drop an image and run OCR instantly.</h1>
         <p class="subtitle">This page is bundled inside the RapidOCR binary. It sends a JSON request with a base64 image to <code>/api/ocr</code> and renders recognized text, confidence scores, and box coordinates. Choose, paste, or drop an image to start OCR automatically. The first request may take longer while models cached and initialized.</p>
       </div>
-      <div class="status-pill" title="The web UI was served successfully.">
+      <div id="healthPill" class="status-pill" title="Checking the OCR server health..." role="status" aria-live="polite">
         <span class="status-dot" aria-hidden="true"></span>
-        Web UI ready
+        <span id="healthText">Checking server...</span>
       </div>
     </section>
 
@@ -691,7 +702,25 @@
     const plainTextOutput = document.getElementById("plainTextOutput");
     const copyTextButton = document.getElementById("copyTextButton");
     const copyFeedback = document.getElementById("copyFeedback");
+    const healthPill = document.getElementById("healthPill");
+    const healthText = document.getElementById("healthText");
     const IMAGE_FILE_EXTENSION = /\.(apng|avif|bmp|gif|ico|jfif|jpe?g|pjp|pjpeg|png|svg|tiff?|webp)$/i;
+
+    function setServerHealth(isOnline) {
+      healthPill.classList.toggle("is-offline", !isOnline);
+      healthText.textContent = isOnline ? "Server online" : "Server offline";
+      healthPill.title = isOnline ? "The OCR server answered /health." : "The OCR server did not answer /health.";
+    }
+
+    async function checkServerHealth() {
+      try {
+        const response = await fetch("/health", { cache: "no-store" });
+        const data = response.ok ? await response.json() : null;
+        setServerHealth(data?.status === "ok");
+      } catch {
+        setServerHealth(false);
+      }
+    }
 
     function formatBytes(bytes) {
       if (!Number.isFinite(bytes) || bytes <= 0) {
@@ -954,6 +983,7 @@
         renderResults(data || { results: [] });
       } catch (error) {
         showError(error.message || "OCR request failed.");
+        checkServerHealth();
       } finally {
         setLoading(false);
       }
@@ -1025,6 +1055,9 @@
       event.preventDefault();
       chooseFile(file);
     });
+
+    checkServerHealth();
+    setInterval(checkServerHealth, 10000);
   </script>
 </body>
 </html>

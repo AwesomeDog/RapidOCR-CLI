@@ -64,7 +64,8 @@ def main() -> None:
                     if response.status == 200:
                         break
             except OSError:
-                time.sleep(0.5)
+                pass
+            time.sleep(0.5)
         else:
             raise SystemExit("server did not become healthy")
 
